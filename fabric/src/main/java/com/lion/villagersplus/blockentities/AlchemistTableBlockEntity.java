@@ -6,7 +6,10 @@ import com.lion.villagersplus.menu.AlchemistTableMenu;
 import com.lion.villagersplus.init.VPBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +20,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -199,10 +204,18 @@ public class AlchemistTableBlockEntity extends BaseContainerBlockEntity implemen
         }
 
         if (explosionChance == 0) {
-            // TODO: redesign for new Potion data components — generate random potions and place into slots 0..2
+            // 26.1.2: typed potions via DataComponents.POTION_CONTENTS.
+            // Pick a random Holder<Potion> from the registry on the server side.
+            java.util.List<Holder.Reference<Potion>> potions = level.registryAccess()
+                    .lookupOrThrow(Registries.POTION)
+                    .listElements()
+                    .toList();
             for (int i = 0; i < 3; ++i) {
-                if (!slots.get(i).isEmpty()) {
-                    slots.set(i, new ItemStack(level.getRandom().nextBoolean() ? Items.SPLASH_POTION : Items.POTION));
+                if (!slots.get(i).isEmpty() && !potions.isEmpty()) {
+                    Holder<Potion> randomPotion = potions.get(level.getRandom().nextInt(potions.size()));
+                    ItemStack out = new ItemStack(level.getRandom().nextBoolean() ? Items.SPLASH_POTION : Items.POTION);
+                    out.set(DataComponents.POTION_CONTENTS, new PotionContents(randomPotion));
+                    slots.set(i, out);
                 }
             }
         } else {
