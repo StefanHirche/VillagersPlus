@@ -1,0 +1,5 @@
+accessWidener v2 official
+
+# 1.20.1 → 26.1.2 port: PoiType is now a record (immutable, fields auto-public).
+# blockStates → matchingStates(), ticketCount → maxTickets() are record accessors.
+# Original AW entries no longer applicable; POI dynamic registration needs refactor.
