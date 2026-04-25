@@ -38,21 +38,4 @@ public class VPItems {
 
 
     public static void init() {}
-
-    public static void addItemsToGroup() {
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, OAK_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, BIRCH_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, SPRUCE_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, DARK_OAK_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, JUNGLE_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, ACACIA_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, MANGROVE_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, CRIMSON_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, WARPED_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, CHERRY_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, BAMBOO_HORTICULTURIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, OCEANOGRAPHER_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, ALCHEMIST_TABLE_BLOCK.get());
-        RegistryHelper.addToItemGroup(VPItemGroups.ITEM_GROUP, OCCULTIST_TABLE_BLOCK.get());
-    }
 }

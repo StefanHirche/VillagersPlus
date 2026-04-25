@@ -29,7 +29,8 @@ public class VillagersPlus {
 	}
 
 	public static void postInit() {
-		VPItems.addItemsToGroup();
+		// Items are now added directly via FabricCreativeModeTab.builder().displayItems(...)
+		// in VPItemGroups.init(), so no separate addItemsToGroup() call is needed.
 	}
 
 	public static String createStringID(String name) {
