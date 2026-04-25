@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 2
+  },
+  "gives": {
+    "id": "minecraft:golden_carrot"
+  },
+  "max_uses": 8.0,
+  "reputation_discount": 0.05,
+  "xp": 30.0
+}
