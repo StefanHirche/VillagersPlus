@@ -2,13 +2,13 @@ package com.lion.villagersplus.blockentities;
 
 import com.lion.villagersplus.VillagersPlus;
 import com.lion.villagersplus.init.VPBlockEntities;
-import net.minecraft.world.level.block.state.BlockState;
-
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class OccultistTableBlockEntity extends BlockEntity {
     private int levels = 0;
@@ -23,17 +23,17 @@ public class OccultistTableBlockEntity extends BlockEntity {
         return levels;
     }
 
-    public void interact(World world, Player player) {
-        if (player.isSneaking()) {
+    public void interact(Level level, Player player) {
+        if (player.isShiftKeyDown()) {
             if (levels <= MAX_EXP_STORAGE - AMOUNT) {
                 if (player.totalExperience < AMOUNT) {
-                    if (!world.isClient()) {
+                    if (!level.isClientSide()) {
                         this.levels += player.totalExperience;
-                        player.addExperience(-(player.totalExperience));
+                        player.giveExperiencePoints(-(player.totalExperience));
                     }
                 } else {
-                    if (!world.isClient()) {
-                        player.addExperience(-AMOUNT);
+                    if (!level.isClientSide()) {
+                        player.giveExperiencePoints(-AMOUNT);
                         this.levels += AMOUNT;
                     }
                 }
@@ -41,13 +41,13 @@ public class OccultistTableBlockEntity extends BlockEntity {
         } else {
             if (levels > 0) {
                 if (levels >= AMOUNT) {
-                    if (!world.isClient()) {
-                        player.addExperience(AMOUNT);
+                    if (!level.isClientSide()) {
+                        player.giveExperiencePoints(AMOUNT);
                         this.levels -= AMOUNT;
                     }
                 } else {
-                    if (!world.isClient()) {
-                        player.addExperience(levels);
+                    if (!level.isClientSide()) {
+                        player.giveExperiencePoints(levels);
                         this.levels = 0;
                     }
                 }
@@ -55,16 +55,15 @@ public class OccultistTableBlockEntity extends BlockEntity {
         }
     }
 
-
-
-    public void readNbt(CompoundTag nbt) {
-        super.readNbt(nbt);
-        this.levels = nbt.getInt("Levels");
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.levels = input.getIntOr("Levels", 0);
     }
 
-    protected void writeNbt(CompoundTag nbt) {
-        super.writeNbt(nbt);
-        nbt.putInt("Levels", this.levels);
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("Levels", this.levels);
     }
-
 }

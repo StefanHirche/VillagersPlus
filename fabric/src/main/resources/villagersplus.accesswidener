@@ -2,4 +2,7 @@ accessWidener v2 official
 
 # 1.20.1 → 26.1.2 port: PoiType is now a record (immutable, fields auto-public).
 # blockStates → matchingStates(), ticketCount → maxTickets() are record accessors.
-# Original AW entries no longer applicable; POI dynamic registration needs refactor.
+
+# Open up PoiTypes.register so we can add modded POI types and have their
+# block-state → POI mapping populated (the private TYPE_BY_STATE map).
+accessible	method	net/minecraft/world/entity/ai/village/poi/PoiTypes	register	(Lnet/minecraft/core/Registry;Lnet/minecraft/resources/ResourceKey;Ljava/util/Set;II)Lnet/minecraft/world/entity/ai/village/poi/PoiType;

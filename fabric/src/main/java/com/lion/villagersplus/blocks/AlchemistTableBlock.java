@@ -2,160 +2,169 @@ package com.lion.villagersplus.blocks;
 
 import com.lion.villagersplus.blockentities.AlchemistTableBlockEntity;
 import com.lion.villagersplus.init.VPBlockEntities;
-import net.minecraft.world.level.block.*;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemPlacementContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.*;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public class AlchemistTableBlock extends WorkstationBlock {
-    public static final BooleanProperty[] BOTTLE_PROPERTIES;
-    public static final BooleanProperty HAS_FUEL;
-    public static final BooleanProperty IS_BREWING;
-    public static final DirectionProperty FACING;
-    protected static final VoxelShape SHAPE;
+    public static final MapCodec<AlchemistTableBlock> CODEC = simpleCodec(AlchemistTableBlock::new);
 
-    public AlchemistTableBlock(BlockBehaviour.Settings settings) {
-        super(settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(BOTTLE_PROPERTIES[0], false).with(BOTTLE_PROPERTIES[1], false).with(BOTTLE_PROPERTIES[2], false).with(BOTTLE_PROPERTIES[3], false).with(IS_BREWING, false).with(HAS_FUEL, false).with(FACING, Direction.NORTH));
+    public static final BooleanProperty[] BOTTLE_PROPERTIES = new BooleanProperty[]{
+        BlockStateProperties.HAS_BOTTLE_0, BlockStateProperties.HAS_BOTTLE_1, BlockStateProperties.HAS_BOTTLE_2, BlockStateProperties.EXTENDED
+    };
+    public static final BooleanProperty HAS_FUEL = BooleanProperty.create("has_fuel");
+    public static final BooleanProperty IS_BREWING = BooleanProperty.create("is_brewing");
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    protected static final VoxelShape SHAPE = Block.box(0.0D, 1.0D, 0.0D, 16.0D, 15.0D, 16.0D);
+
+    public AlchemistTableBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(BOTTLE_PROPERTIES[0], false)
+                .setValue(BOTTLE_PROPERTIES[1], false)
+                .setValue(BOTTLE_PROPERTIES[2], false)
+                .setValue(BOTTLE_PROPERTIES[3], false)
+                .setValue(IS_BREWING, false)
+                .setValue(HAS_FUEL, false)
+                .setValue(FACING, Direction.NORTH));
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    protected MapCodec<AlchemistTableBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new AlchemistTableBlockEntity(pos, state);
     }
 
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public float getAmbientOcclusionLightLevel(BlockState state, BlockView world, BlockPos pos) {
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return 1.0F;
     }
 
     @Nullable
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, VPBlockEntities.ALCHEMIST_TABLE_BLOCK_ENTITY.get(), AlchemistTableBlockEntity::tick);
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, VPBlockEntities.ALCHEMIST_TABLE_BLOCK_ENTITY.get(), AlchemistTableBlockEntity::tick);
     }
 
-    public InteractionResult onUse(BlockState state, World world, BlockPos pos, Player player, Hand hand, BlockHitResult hit) {
-        if (world.isClient) {
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         } else {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof AlchemistTableBlockEntity) {
-                player.openHandledScreen((AlchemistTableBlockEntity)blockEntity);
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (blockEntity instanceof AlchemistTableBlockEntity tableEntity) {
+                player.openMenu((MenuProvider) tableEntity);
             }
-
             return InteractionResult.CONSUME;
         }
     }
 
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
-        if (itemStack.hasCustomName()) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof AlchemistTableBlockEntity) {
-                ((AlchemistTableBlockEntity)blockEntity).setCustomName(itemStack.getName());
-            }
-        }
-    }
+    // 26.1.2 port: in modern MC, BaseContainerBlockEntity inherits the CUSTOM_NAME
+    // data component automatically via applyImplicitComponents. No manual transfer needed.
 
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         double d, f;
-        double e = (double)pos.getY() + 0.125D + (double)random.nextFloat() * 0.15D;
+        double e = (double) pos.getY() + 0.125D + (double) random.nextFloat() * 0.15D;
 
-        switch (state.get(FACING)) {
+        switch (state.getValue(FACING)) {
             default -> {
-                d = (double)pos.getX() + 0.36D;
-                f = (double)pos.getZ() + 0.15D;
+                d = (double) pos.getX() + 0.36D;
+                f = (double) pos.getZ() + 0.15D;
             }
             case SOUTH -> {
-                d = (double)pos.getX() + 1.0D - 0.36D;
-                f = (double)pos.getZ() + 1.0D - 0.15D;
+                d = (double) pos.getX() + 1.0D - 0.36D;
+                f = (double) pos.getZ() + 1.0D - 0.15D;
             }
             case EAST -> {
-                d = (double)pos.getX() + 1.2D - 0.36D;
-                f = (double)pos.getZ() + 0.37D;
+                d = (double) pos.getX() + 1.2D - 0.36D;
+                f = (double) pos.getZ() + 0.37D;
             }
             case WEST -> {
-                d = (double)pos.getX() + 0.15D;
-                f = (double)pos.getZ() + 0.56D;
+                d = (double) pos.getX() + 0.15D;
+                f = (double) pos.getZ() + 0.56D;
             }
         }
 
-        if (state.get(IS_BREWING) && random.nextInt(3) == 0) {
-            world.addParticle(ParticleTypes.FLAME, d, e, f, 0.0D, 0.0D, 0.0D);
+        if (state.getValue(IS_BREWING) && random.nextInt(3) == 0) {
+            level.addParticle(ParticleTypes.FLAME, d, e, f, 0.0D, 0.0D, 0.0D);
         }
 
-        if (state.get(HAS_FUEL) || state.get(IS_BREWING)) {
-            world.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0D, 0.05D, 0.0D);
+        if (state.getValue(HAS_FUEL) || state.getValue(IS_BREWING)) {
+            level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0D, 0.05D, 0.0D);
         }
     }
 
     @Override
-    public boolean isShapeFullCube(BlockState state, BlockView world, BlockPos pos) {
-        return false;
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
-            BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof AlchemistTableBlockEntity) {
-                ItemScatterer.spawn(world, pos, (AlchemistTableBlockEntity)blockEntity);
-            }
-
-            super.onStateReplaced(state, world, pos, newState, moved);
-        }
-    }
-
-    public boolean hasComparatorOutput(BlockState state) {
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return AbstractContainerMenu.calculateComparatorOutput(world.getBlockEntity(pos));
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BOTTLE_PROPERTIES[0], BOTTLE_PROPERTIES[1], BOTTLE_PROPERTIES[2], BOTTLE_PROPERTIES[3], HAS_FUEL, IS_BREWING, FACING);
     }
 
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return this.defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
-    public BlockState rotate(BlockState state, BlockRotation rotation) {
-        return (BlockState)state.with(FACING, rotation.rotate((Direction)state.get(FACING)));
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
-    public BlockState mirror(BlockState state, BlockMirror mirror) {
-        return state.rotate(mirror.getRotation((Direction)state.get(FACING)));
-    }
-
-    static {
-        BOTTLE_PROPERTIES = new BooleanProperty[]{Properties.HAS_BOTTLE_0, Properties.HAS_BOTTLE_1, Properties.HAS_BOTTLE_2, Properties.EXTENDED};
-        HAS_FUEL = BooleanProperty.of("has_fuel");
-        IS_BREWING = BooleanProperty.of("is_brewing");
-        FACING = HorizontalFacingBlock.FACING;
-        SHAPE = createCuboidShape(0.0D, 1.0D, 0.0D, 16.0D, 15.0D, 16.0D);
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 }

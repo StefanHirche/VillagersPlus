@@ -1,33 +1,19 @@
 package com.lion.villagersplus.mixin;
 
-import com.lion.villagersplus.VillagersPlus;
-import net.minecraft.world.entity.npc.Villager;
-
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
-
-
-@Mixin(Villager.class)
+// TODO (26.1.2 port): Villager.fillRecipes(...) no longer exists.
+// In modern MC, villager trades are populated via Villager.updateTrades(ServerLevel),
+// which delegates to AbstractVillager.addOffersFromTradeSet(...). The number of trades
+// per level is now controlled by data-driven TradeSet JSON
+// (`tradeSet.calculateNumberOfTrades(lootContext)`), not by an inline `2` constant.
+//
+// To re-enable the "trade_offers_per_level" config knob in 26.1.2 we either:
+//   (a) ship per-profession TradeSet datapack overrides under
+//       data/minecraft/trade_set/villager/<profession>.json with adjusted
+//       number_of_trades, or
+//   (b) inject into AbstractVillager.addOffersFromTradeSet to override
+//       numberOfOffers using @ModifyVariable.
+//
+// For the initial port the original @ModifyConstant mixin is removed because
+// its target method no longer exists in the obfuscated class.
 public abstract class VillagerEntityMixin {
-
-    @ModifyConstant(method = "fillRecipes", constant = @Constant(intValue = 2))
-    private int changeTradeOfferPerLevelCount(int value) {
-        return VillagersPlus.CONFIG.trade_offers_per_level;
-    }
-
-    /*
-    @ModifyConstant(method = "readCustomDataFromNbt", constant = @Constant(intValue = 10, ordinal = 1))
-    private int changeTradeOfferCount(int value) {
-        return VillagersPlus.CONFIG.trade_offer_amount;
-    }
-
-        @ModifyVariable(method = "readCustomDataFromNbt", at = @At("HEAD"), argsOnly = true)
-    private CompoundTag modifyNBT(CompoundTag nbtCompound) {
-        nbtCompound.putInt("Offers", VillagersPlus.CONFIG.trade_offer_amount);
-        return nbtCompound;
-    }
-
-
-     */
-
 }
