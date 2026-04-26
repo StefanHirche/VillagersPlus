@@ -44,6 +44,38 @@ public class HorticulturistTableBlock extends WorkstationBlock {
         return new HorticulturistTableBlockEntity(pos, state);
     }
 
+    /**
+     * Right-click with empty hand removes the most recently inserted flower (or the tall flower
+     * if one is planted). Same UX as vanilla FlowerPotBlock.useWithoutItem.
+     */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof HorticulturistTableBlockEntity blockEntity)) {
+            return InteractionResult.PASS;
+        }
+        if (state.getValue(IS_TALL_FLOWER)) {
+            ItemStack removed = blockEntity.removeItemNoUpdate(0);
+            if (removed.isEmpty()) return InteractionResult.PASS;
+            if (!player.addItem(removed)) player.drop(removed, false);
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(FLOWERS, 0).setValue(IS_TALL_FLOWER, false), 3);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            }
+            return InteractionResult.SUCCESS;
+        } else if (state.getValue(FLOWERS) > 0) {
+            int slot = state.getValue(FLOWERS) - 1;
+            ItemStack removed = blockEntity.removeItemNoUpdate(slot);
+            if (removed.isEmpty()) return InteractionResult.PASS;
+            if (!player.addItem(removed)) player.drop(removed, false);
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(FLOWERS, slot), 3);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof HorticulturistTableBlockEntity blockEntity && state.getValue(FLOWERS) < 4) {
@@ -75,7 +107,10 @@ public class HorticulturistTableBlock extends WorkstationBlock {
                 return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResult.PASS;
+        // Returning TRY_WITH_EMPTY_HAND lets MC fall through to useWithoutItem so right-click
+        // with empty hand can remove the last flower. Returning plain PASS would short-circuit
+        // that fallback. Same trick vanilla FlowerPotBlock uses.
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

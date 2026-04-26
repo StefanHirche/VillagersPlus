@@ -22,10 +22,10 @@
   "entity.minecraft.villager.horticulturist": "Садівник",
 
 
-  "entity.minecraft.villager.villagersplus.alchemist": "Алхімік",
-  "entity.minecraft.villager.villagersplus.occultist": "Окультист",
-  "entity.minecraft.villager.villagersplus.oceanographer": "Океанограф",
-  "entity.minecraft.villager.villagersplus.horticulturist": "Садівник",
+  "entity.villagersplus.villager.alchemist": "Алхімік",
+  "entity.villagersplus.villager.occultist": "Окультист",
+  "entity.villagersplus.villager.oceanographer": "Океанограф",
+  "entity.villagersplus.villager.horticulturist": "Садівник",
 
   "itemGroup.villagersplus.group": "VillagersPlus"
 }

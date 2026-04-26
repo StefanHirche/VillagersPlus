@@ -21,10 +21,10 @@
   "entity.minecraft.villager.oceanographer": "Океанограф",
   "entity.minecraft.villager.horticulturist": "Садовод",
 
-  "entity.minecraft.villager.villagersplus.alchemist": "Алхимик",
-  "entity.minecraft.villager.villagersplus.occultist": "Оккультист",
-  "entity.minecraft.villager.villagersplus.oceanographer": "Океанограф",
-  "entity.minecraft.villager.villagersplus.horticulturist": "Садовод",
+  "entity.villagersplus.villager.alchemist": "Алхимик",
+  "entity.villagersplus.villager.occultist": "Оккультист",
+  "entity.villagersplus.villager.oceanographer": "Океанограф",
+  "entity.villagersplus.villager.horticulturist": "Садовод",
 
   "itemGroup.villagersplus.group": "Крестьяне+"
 }

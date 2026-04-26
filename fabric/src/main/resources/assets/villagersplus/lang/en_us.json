@@ -21,10 +21,10 @@
   "entity.minecraft.villager.oceanographer": "Oceanographer",
   "entity.minecraft.villager.horticulturist": "Horticulturist",
 
-  "entity.minecraft.villager.villagersplus.alchemist": "Alchemist",
-  "entity.minecraft.villager.villagersplus.occultist": "Occultist",
-  "entity.minecraft.villager.villagersplus.oceanographer": "Oceanographer",
-  "entity.minecraft.villager.villagersplus.horticulturist": "Horticulturist",
+  "entity.villagersplus.villager.alchemist": "Alchemist",
+  "entity.villagersplus.villager.occultist": "Occultist",
+  "entity.villagersplus.villager.oceanographer": "Oceanographer",
+  "entity.villagersplus.villager.horticulturist": "Horticulturist",
 
 
   "itemGroup.villagersplus.group": "VillagersPlus"

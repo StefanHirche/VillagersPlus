@@ -70,6 +70,38 @@ public class OceanographerTableBlock extends WorkstationBlock {
         }
     }
 
+    /**
+     * Right-click with empty hand removes the fish bucket if present, otherwise the most recently
+     * inserted coral/plant. Same UX as vanilla FlowerPotBlock.useWithoutItem.
+     */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!(level.getBlockEntity(pos) instanceof OceanographerTableBlockEntity blockEntity)) {
+            return InteractionResult.PASS;
+        }
+        if (state.getValue(FISH) > 0) {
+            ItemStack removed = blockEntity.removeItemNoUpdate(4);
+            if (removed.isEmpty()) return InteractionResult.PASS;
+            if (!player.addItem(removed)) player.drop(removed, false);
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(FISH, 0), 3);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            }
+            return InteractionResult.SUCCESS;
+        } else if (state.getValue(CORALS) > 0) {
+            int slot = state.getValue(CORALS) - 1;
+            ItemStack removed = blockEntity.removeItemNoUpdate(slot);
+            if (removed.isEmpty()) return InteractionResult.PASS;
+            if (!player.addItem(removed)) player.drop(removed, false);
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(CORALS, slot), 3);
+                level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
+            }
+            return InteractionResult.SUCCESS;
+        }
+        return InteractionResult.PASS;
+    }
+
     @Override
     protected InteractionResult useItemOn(ItemStack itemStack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.getBlockEntity(pos) instanceof OceanographerTableBlockEntity blockEntity) {
@@ -101,7 +133,8 @@ public class OceanographerTableBlock extends WorkstationBlock {
                 return InteractionResult.SUCCESS;
             }
         }
-        return InteractionResult.PASS;
+        // TRY_WITH_EMPTY_HAND so useWithoutItem fires for empty-hand right-click → item removal.
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     @Override

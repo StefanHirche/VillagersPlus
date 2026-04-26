@@ -3,7 +3,9 @@ package com.lion.villagersplus.blockentities;
 import com.lion.villagersplus.init.VPBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -67,6 +69,17 @@ public class HorticulturistTableBlockEntity extends BlockEntity implements World
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    /**
+     * Send full BE data (inventory) on chunk-load. Default {@link BlockEntity#getUpdateTag} returns
+     * an empty tag — without this override, clients receive no inventory data when chunks load,
+     * so the BlockEntityRenderer sees an empty inventory and renders nothing. Same pattern vanilla
+     * ShelfBlockEntity uses.
+     */
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 
     @Override

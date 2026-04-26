@@ -4,10 +4,10 @@
   "entity.minecraft.villager.oceanographer": "Ozeanograf",
   "entity.minecraft.villager.occultist": "Okkultist",
 
-  "entity.minecraft.villager.villagersplus.alchemist": "Alchemist",
-  "entity.minecraft.villager.villagersplus.horticulturist": "Gärtner",
-  "entity.minecraft.villager.villagersplus.oceanographer": "Ozeanograf",
-  "entity.minecraft.villager.villagersplus.occultist": "Okkultist",
+  "entity.villagersplus.villager.alchemist": "Alchemist",
+  "entity.villagersplus.villager.horticulturist": "Gärtner",
+  "entity.villagersplus.villager.oceanographer": "Ozeanograf",
+  "entity.villagersplus.villager.occultist": "Okkultist",
 
   "container.alchemist_table": "Alchemistentisch",
 
