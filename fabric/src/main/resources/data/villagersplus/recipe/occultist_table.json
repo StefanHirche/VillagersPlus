@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "Y": {
-      "item": "minecraft:amethyst_block"
+      "id": "minecraft:amethyst_block"
     },
     "#": {
-      "item": "minecraft:calcite"
+      "id": "minecraft:calcite"
     },
     "X": {
-      "item": "minecraft:smooth_basalt"
+      "id": "minecraft:smooth_basalt"
     }
   },
   "pattern": [
@@ -17,6 +17,6 @@
     "XXX"
   ],
   "result": {
-    "item": "villagersplus:occultist_table"
+    "id": "villagersplus:occultist_table"
   }
 }

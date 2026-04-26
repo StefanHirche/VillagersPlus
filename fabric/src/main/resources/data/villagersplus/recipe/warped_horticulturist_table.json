@@ -3,10 +3,10 @@
   "group": "workstation",
   "key": {
     "#": {
-      "item": "minecraft:stripped_oak_log"
+      "id": "minecraft:stripped_warped_stem"
     },
     "Y": {
-      "item": "minecraft:dirt"
+      "id": "minecraft:dirt"
     }
   },
   "pattern": [
@@ -14,6 +14,6 @@
     "###"
   ],
   "result": {
-    "item": "villagersplus:oak_horticulturist_table"
+    "id": "villagersplus:warped_horticulturist_table"
   }
 }

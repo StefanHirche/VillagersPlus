@@ -3,10 +3,10 @@
   "group": "workstation",
   "key": {
     "#": {
-      "item": "minecraft:stripped_dark_oak_log"
+      "id": "minecraft:stripped_acacia_log"
     },
     "Y": {
-      "item": "minecraft:dirt"
+      "id": "minecraft:dirt"
     }
   },
   "pattern": [
@@ -14,6 +14,6 @@
     "###"
   ],
   "result": {
-    "item": "villagersplus:dark_oak_horticulturist_table"
+    "id": "villagersplus:acacia_horticulturist_table"
   }
 }

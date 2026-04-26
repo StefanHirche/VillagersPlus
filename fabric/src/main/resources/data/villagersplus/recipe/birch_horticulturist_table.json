@@ -3,10 +3,10 @@
   "group": "workstation",
   "key": {
     "#": {
-      "item": "minecraft:stripped_spruce_log"
+      "id": "minecraft:stripped_birch_log"
     },
     "Y": {
-      "item": "minecraft:dirt"
+      "id": "minecraft:dirt"
     }
   },
   "pattern": [
@@ -14,6 +14,6 @@
     "###"
   ],
   "result": {
-    "item": "villagersplus:spruce_horticulturist_table"
+    "id": "villagersplus:birch_horticulturist_table"
   }
 }

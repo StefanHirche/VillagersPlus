@@ -3,10 +3,10 @@
   "group": "workstation",
   "key": {
     "#": {
-      "item": "minecraft:stripped_warped_stem"
+      "id": "minecraft:stripped_bamboo_block"
     },
     "Y": {
-      "item": "minecraft:dirt"
+      "id": "minecraft:dirt"
     }
   },
   "pattern": [
@@ -14,6 +14,6 @@
     "###"
   ],
   "result": {
-    "item": "villagersplus:warped_horticulturist_table"
+    "id": "villagersplus:bamboo_horticulturist_table"
   }
 }

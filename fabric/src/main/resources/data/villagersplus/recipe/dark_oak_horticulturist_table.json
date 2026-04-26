@@ -3,10 +3,10 @@
   "group": "workstation",
   "key": {
     "#": {
-      "item": "minecraft:stripped_bamboo_block"
+      "id": "minecraft:stripped_dark_oak_log"
     },
     "Y": {
-      "item": "minecraft:dirt"
+      "id": "minecraft:dirt"
     }
   },
   "pattern": [
@@ -14,6 +14,6 @@
     "###"
   ],
   "result": {
-    "item": "villagersplus:bamboo_horticulturist_table"
+    "id": "villagersplus:dark_oak_horticulturist_table"
   }
 }

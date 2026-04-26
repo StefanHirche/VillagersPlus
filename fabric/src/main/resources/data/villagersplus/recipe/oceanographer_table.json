@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "key": {
     "#": {
-      "item": "minecraft:glass"
+      "id": "minecraft:glass"
     }
   },
   "pattern": [
@@ -11,6 +11,6 @@
     "###"
   ],
   "result": {
-    "item": "villagersplus:oceanographer_table"
+    "id": "villagersplus:oceanographer_table"
   }
 }
