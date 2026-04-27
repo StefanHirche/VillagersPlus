@@ -1,5 +1,11 @@
 # VillagersPlus - a villager extension
 
+> **Fork notice (GPL §5a):** This is a modified version of [finallion/VillagersPlus](https://github.com/finallion/VillagersPlus), ported to **Minecraft 26.1.2 (Fabric)** by Stefan Hirche, since April 2026. Released under the same GPL-3.0 license as the original.
+>
+> Differences from upstream:
+> - Targets MC 26.1.2 / Fabric API 0.146.1+ / Java 25 only — the Architectury common module and Forge target have been removed.
+> - The trade system was rewritten to data-driven JSON under `data/villagersplus/villager_trade/<profession>/<level>/<name>.json`. The *Datapack Support* section below documents the original 1.20.x format and is not up-to-date for this port.
+
 ## Introduction
 This mod adds new villager types, trades and unique and useful workstations.
 
